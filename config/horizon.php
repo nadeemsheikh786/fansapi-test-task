@@ -197,16 +197,20 @@ return [
     */
 
     'defaults' => [
-        'supervisor-1' => [
+        'refresh' => [
             'connection' => 'redis',
-            'queue' => ['default'],
+            'queue' => ['refresh'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
-            'maxTime' => 0,
-            'maxJobs' => 0,
+            'minProcesses' => 1,
+            'maxProcesses' => 6,
+            'maxTime' => 3600,
+            'maxJobs' => 500,
             'memory' => 128,
-            'tries' => 1,
+            // The job counts its own upstream attempts and calls fail()
+            // itself, so the supervisor must not retry on its own.
+            'tries' => 0,
+            // Must be at least the job timeout in config/refresh.php.
             'timeout' => 60,
             'nice' => 0,
         ],
@@ -214,16 +218,17 @@ return [
 
     'environments' => [
         'production' => [
-            'supervisor-1' => [
-                'maxProcesses' => 10,
+            'refresh' => [
+                'maxProcesses' => 20,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
         ],
 
         'local' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
+            'refresh' => [
+                'maxProcesses' => (int) env('HORIZON_MAX_PROCESSES', 4),
+                'balance' => env('HORIZON_BALANCE', 'auto'),
             ],
         ],
     ],

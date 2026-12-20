@@ -65,6 +65,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'refresh' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/refresh.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'tap' => [App\Logging\RedactSecrets::class],
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
