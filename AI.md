@@ -62,8 +62,27 @@ only arithmetic. Lengthened to 20 seconds for that run.
 differed by a factor of three between two identical legacy runs, because the
 workload harness is single-process and wall-clock bound. Those numbers were not
 safe to put in a README. I added `upstream_calls_before_first_success`, counted
-in upstream calls, which came out the same on repeated runs (59 legacy, 1
-fixed). The wall-clock number is still reported, but it is not the headline.
+in upstream calls instead of seconds.
+
+**Then I over-trusted the replacement.** Two runs of the new metric agreed, and
+I wrote in the README that it does not depend on the machine. It does, a little.
+Six runs, recorded in
+[`docs/evidence/06-repeat-runs.txt`](docs/evidence/06-repeat-runs.txt), put the
+legacy value between 56 and 60, while the fixed value was 1 every time. The
+worker still picks up whichever job is ready first, so the exact count moves.
+Only the data-correctness numbers repeated exactly: 72 profiles left at 0 under
+the legacy handler, 0 under the fixed one, in every run. Two agreeing runs are
+not evidence of stability, and the README now states the spread rather than a
+single number.
+
+**A command that defaulted to the broken handler.** `refresh:handler-table` took
+`--handler=legacy` as its default, and it resolved the fixed handler through the
+container, so `REFRESH_HANDLER=legacy` in the environment could override an
+explicit `--handler=fixed`. Both evidence tables were correct, because they were
+generated with the option set. A reviewer running the bare command would have
+seen the broken table and read it as the current behaviour. The command now
+defaults to `fixed`, builds the handler from the option alone, and rejects any
+other value.
 
 ## Where I did not follow the plan
 
