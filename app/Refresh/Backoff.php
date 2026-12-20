@@ -17,7 +17,13 @@ class Backoff
 
     public function delay(int $attempt): int
     {
-        return $this->randomizer->getInt(1, $this->ceiling($attempt));
+        return $this->jitter($this->ceiling($attempt));
+    }
+
+    /** A delay anywhere in [1, ceiling]. */
+    public function jitter(int $ceiling): int
+    {
+        return $this->randomizer->getInt(1, (int) max(1, $ceiling));
     }
 
     public function ceiling(int $attempt): int

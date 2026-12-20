@@ -99,11 +99,14 @@ class ValidatingRefreshHandler implements RefreshHandler
     ): AttemptResult {
         $max = config('refresh.rate_limit.max_cooldown_s');
 
-        // Without Retry-After there is no hint, so the jittered backoff
-        // decides. Guessing a fixed wait makes every worker return together.
+        // Without Retry-After there is no hint, so a jittered wait decides.
+        // A fixed wait makes every job of the account return in the same
+        // second and the upstream is hit by the same burst again.
+        $ceiling = config('refresh.rate_limit.default_cooldown_s') * (2 ** max(0, $attemptNo - 1));
+
         $delay = $classification->retryAfterSeconds !== null
             ? min($classification->retryAfterSeconds, $max)
-            : max($this->backoff->delay($attemptNo), config('refresh.rate_limit.default_cooldown_s'));
+            : $this->backoff->jitter((int) min($ceiling, $max));
 
         $message = 'The upstream refused the call with HTTP 429.';
 
