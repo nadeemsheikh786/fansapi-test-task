@@ -44,6 +44,11 @@ even before Docker is up. To run the same suite against the Docker database:
 DB_CONNECTION=mysql DB_DATABASE=testing DB_USERNAME=refresh DB_PASSWORD=refresh php artisan test
 ```
 
+These steps were run on a copy extracted from the delivered archive, in an empty
+folder, with no vendor directory and no `.env`.
+[`docs/evidence/05-unzip-verify.txt`](docs/evidence/05-unzip-verify.txt) holds
+the output: 92 tests passed.
+
 ### Run it
 
 ```bash
