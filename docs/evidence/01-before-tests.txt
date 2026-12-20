@@ -1,0 +1,77 @@
+﻿
+   FAIL  Tests\Feature\LegacyReproductionTest
+  ⨯ it keeps the likes from the nested response format                                                           1.45s  
+  ⨯ it keeps the stored likes when the upstream returns 500 with an empty body                                   0.08s  
+  ⨯ it keeps the stored likes when the upstream returns 429 without Retry-After                                  0.08s  
+  ⨯ it ignores a response that carries an older revision                                                         0.10s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\LegacyReproductionTest > it keeps the likes from the nested response format                    
+  Failed asserting that 0 is identical to 121000.
+
+  at tests\Feature\LegacyReproductionTest.php:27
+     23▕         $profile,
+     24▕         UpstreamResponse::http(200, upstreamFixture('nested_ok.json')),
+     25▕     );
+     26▕ 
+  ➜  27▕     expect($profile->fresh()->likes_count)->toBe(121_000);
+     28▕ });
+     29▕ 
+     30▕ it('keeps the stored likes when the upstream returns 500 with an empty body', function () {
+     31▕     $profile = exampleProfile();
+
+  1   tests\Feature\LegacyReproductionTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\LegacyReproductionTest > it keeps the stored likes when the upstream returns 500 with an em…   
+  Failed asserting that 0 is identical to 120000.
+
+  at tests\Feature\LegacyReproductionTest.php:37
+     33▕     (new LegacyRefreshHandler)->handle($profile, UpstreamResponse::http(500, ''));
+     34▕ 
+     35▕     $profile->refresh();
+     36▕ 
+  ➜  37▕     expect($profile->likes_count)->toBe(120_000)
+     38▕         ->and($profile->last_attempt_outcome)->not->toBe('success');
+     39▕ });
+     40▕ 
+     41▕ it('keeps the stored likes when the upstream returns 429 without Retry-After', function () {
+
+  1   tests\Feature\LegacyReproductionTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\LegacyReproductionTest > it keeps the stored likes when the upstream returns 429 without Re…   
+  Failed asserting that 0 is identical to 120000.
+
+  at tests\Feature\LegacyReproductionTest.php:48
+     44▕     (new LegacyRefreshHandler)->handle($profile, UpstreamResponse::http(429, ''));
+     45▕ 
+     46▕     $profile->refresh();
+     47▕ 
+  ➜  48▕     expect($profile->likes_count)->toBe(120_000)
+     49▕         ->and($profile->last_attempt_outcome)->not->toBe('success');
+     50▕ });
+     51▕ 
+     52▕ it('ignores a response that carries an older revision', function () {
+
+  1   tests\Feature\LegacyReproductionTest.php:48
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\LegacyReproductionTest > it ignores a response that carries an older revision                  
+  Failed asserting that 120000 is identical to 121000.
+
+  at tests\Feature\LegacyReproductionTest.php:59
+     55▕ 
+     56▕     $handler->handle($profile, UpstreamResponse::http(200, upstreamFixture('nested_ok.json')));
+     57▕     $handler->handle($profile, UpstreamResponse::http(200, upstreamFixture('legacy_ok.json')));
+     58▕ 
+  ➜  59▕     expect($profile->fresh()->likes_count)->toBe(121_000);
+     60▕ });
+     61▕ 
+     62▕
+
+  1   tests\Feature\LegacyReproductionTest.php:59
+
+
+  Tests:    4 failed (4 assertions)
+  Duration: 2.90s
+

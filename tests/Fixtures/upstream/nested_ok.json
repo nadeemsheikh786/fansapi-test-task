@@ -1,0 +1,14 @@
+{
+  "profile": {
+    "username": "madison420ivy",
+    "name": "Example Creator",
+    "about": "Placeholder biography text for local tests.",
+    "avatar_url": "https://cdn.example.test/avatars/example.jpg",
+    "likes": 121000,
+    "posts": 815,
+    "photos": 642,
+    "videos": 173,
+    "subscribers": 9450
+  },
+  "revision": 11
+}
