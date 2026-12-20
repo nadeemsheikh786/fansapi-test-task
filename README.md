@@ -542,6 +542,7 @@ window is small and the recovery is automatic, but it is a gap, not a design.
 
 ## 10. Time spent
 
-About 2 hours 30 minutes, from the first commit to this document, including the
-environment setup. [`AI.md`](AI.md) records how the work was done and what I
-checked by hand.
+About 1 hour 20 minutes. The PHP toolchain was unpacked at 20:19 and the last
+commit landed at 21:37 on the same day. `git log --format="%ad"` shows the
+commit times. [`AI.md`](AI.md) records how the work was done and what I checked
+by hand.
