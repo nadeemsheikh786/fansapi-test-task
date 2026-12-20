@@ -1,4 +1,4 @@
-﻿
+
    PASS  Tests\Unit\BackoffTest
   ✓ it keeps every delay inside the exponential ceiling                                                          1.45s  
   ✓ it never returns a delay under one second                                                                    0.07s  

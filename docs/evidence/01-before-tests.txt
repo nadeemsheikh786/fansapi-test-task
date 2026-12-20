@@ -1,4 +1,4 @@
-﻿
+
    FAIL  Tests\Feature\LegacyReproductionTest
   ⨯ it keeps the likes from the nested response format                                                           1.45s  
   ⨯ it keeps the stored likes when the upstream returns 500 with an empty body                                   0.08s  

@@ -1,0 +1,184 @@
+# Repeated runs: which numbers hold and which move
+
+Each run used the same commands:
+  php artisan workload:run --handler=<handler> --seed=42
+  php artisan workload:report --handler=<handler>
+
+Three runs per handler, one machine, nothing else changed.
+
+| Handler | Run | Healthy: calls before first stored refresh | Noisy: calls before first | Healthy: oldest waiting job, max | Noisy: oldest waiting job, max | Noisy: upstream calls | Noisy: calls per success | Profiles left at likes 0 | Example profile likes |
+|---|---|---|---|---|---|---|---|---|---|
+| legacy | 1 | 56 | 0 | 25 s | 23 s | 60 | 1 | 72 of 81 | 0 |
+| legacy | 2 | 59 | 0 | 25 s | 21 s | 60 | 1 | 72 of 81 | 0 |
+| legacy | 3 | 60 | 0 | 60 s | 55 s | 60 | 1 | 72 of 81 | 0 |
+| fixed | 1 | 1 | 23 | 5 s | 44 s | 71 | 1.18 | 0 of 81 | 121000 |
+| fixed | 2 | 1 | 24 | 5 s | 40 s | 72 | 1.2 | 0 of 81 | 121000 |
+| fixed | 3 | 1 | 24 | 5 s | 24 s | 72 | 1.2 | 0 of 81 | 121000 |
+
+## What this shows
+
+Stable in every run: profiles left at likes 0 (legacy 72, fixed 0), the
+example profile (legacy 0, fixed 121000) and failed jobs (0).
+
+Not stable: the fairness number moves. The healthy account waited behind
+56 to 60 upstream calls under the legacy pipeline, and behind exactly 1
+call in every fixed run. The size of the gap holds; the exact legacy
+value does not.
+
+Not stable: wall-clock age. The healthy account's oldest waiting job
+reached 25 s, 25 s and 60 s under the legacy pipeline on the same
+machine. Do not read a wall-clock number from one run as a property of
+the system.
+
+## The correctness suite against the legacy handler
+
+  REFRESH_HANDLER=legacy php artisan test --filter=RefreshCorrectness
+
+  FAIL  Tests\Feature\RefreshCorrectnessTest
+    ⨯ it keeps the likes from the nested response format                                                           1.62s
+    ✓ it still reads the old response format                                                                       0.07s
+    ⨯ it keeps the stored likes when the upstream returns 500 with an empty body                                   0.06s
+    ⨯ it keeps the stored likes when the upstream returns 429 without Retry-After                                  0.06s
+    ⨯ it ignores a response that carries an older revision                                                         0.07s
+    ⨯ it treats the same revision twice as a repeat, not as stale                                                  0.07s
+    ⨯ it keeps the stored likes when the body cannot be read                                                       0.06s
+    ⨯ it never stores a missing like count as zero                                                                 0.07s
+    ✓ it sets the next refresh from the like count                                                                 0.07s
+    ⨯ it uses the slow interval for a profile under the threshold                                                  0.07s
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it keeps the likes from the nested response format
+    Failed asserting that 0 is identical to 121000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:31
+       27▕     $result = handler()->handle($profile, UpstreamResponse::http(200, upstreamFixture('nested_ok.json')));
+       28▕
+       29▕     $profile->refresh();
+       30▕
+    ➜  31▕     expect($profile->likes_count)->toBe(121_000)
+       32▕         ->and($profile->upstream_revision)->toBe(11)
+       33▕         ->and($profile->last_attempt_outcome)->toBe('success')
+       34▕         ->and($profile->last_success_at)->not->toBeNull()
+       35▕         ->and($result->format)->toBe('nested');
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:31
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it keeps the stored likes when the upstream returns 500 with an em…
+    Failed asserting that 0 is identical to 120000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:57
+       53▕     $result = handler()->handle($profile, UpstreamResponse::http(500, ''));
+       54▕
+       55▕     $profile->refresh();
+       56▕
+    ➜  57▕     expect($profile->likes_count)->toBe(120_000)
+       58▕         ->and($profile->last_attempt_outcome)->toBe('transient_error')
+       59▕         ->and($profile->last_failure_code)->toBe('upstream_500_empty')
+       60▕         ->and($profile->last_success_at->equalTo($successBefore))->toBeTrue()
+       61▕         ->and($result->outcome)->toBe(Outcome::TransientError);
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:57
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it keeps the stored likes when the upstream returns 429 without Re…
+    Failed asserting that 0 is identical to 120000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:71
+       67▕     $result = handler()->handle($profile, UpstreamResponse::http(429, ''));
+       68▕
+       69▕     $profile->refresh();
+       70▕
+    ➜  71▕     expect($profile->likes_count)->toBe(120_000)
+       72▕         ->and($profile->last_attempt_outcome)->toBe('rate_limited')
+       73▕         ->and($profile->last_failure_code)->toBe('upstream_429')
+       74▕         ->and($result->retryDelaySeconds)->toBeGreaterThanOrEqual(1);
+       75▕ });
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:71
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it ignores a response that carries an older revision
+    Failed asserting that 120000 is identical to 121000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:85
+       81▕     $result = handler()->handle($profile, UpstreamResponse::http(200, upstreamFixture('legacy_ok.json')));
+       82▕
+       83▕     $profile->refresh();
+       84▕
+    ➜  85▕     expect($profile->likes_count)->toBe(121_000)
+       86▕         ->and($profile->upstream_revision)->toBe(11)
+       87▕         ->and($profile->last_attempt_outcome)->toBe('stale_ignored')
+       88▕         ->and($result->outcome)->toBe(Outcome::StaleIgnored);
+       89▕ });
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:85
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it treats the same revision twice as a repeat, not as stale
+    Failed asserting that 0 is identical to 121000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:99
+       95▕     $result = handler()->handle($profile, UpstreamResponse::http(200, upstreamFixture('nested_ok.json')));
+       96▕
+       97▕     $profile->refresh();
+       98▕
+    ➜  99▕     expect($profile->likes_count)->toBe(121_000)
+      100▕         ->and($result->outcome)->toBe(Outcome::Success);
+      101▕ });
+      102▕
+      103▕ it('keeps the stored likes when the body cannot be read', function () {
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:99
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it keeps the stored likes when the body cannot be read
+    Failed asserting that 0 is identical to 120000.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:110
+      106▕     $result = handler()->handle($profile, UpstreamResponse::http(200, upstreamFixture('nested_missing_likes.json')));
+      107▕
+      108▕     $profile->refresh();
+      109▕
+    ➜ 110▕     expect($profile->likes_count)->toBe(120_000)
+      111▕         ->and($profile->upstream_revision)->toBe(10)
+      112▕         ->and($profile->last_attempt_outcome)->toBe('malformed')
+      113▕         ->and($profile->last_failure_code)->toBe('malformed_missing_likes')
+      114▕         ->and($result->outcome)->toBe(Outcome::Malformed);
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:110
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it never stores a missing like count as zero
+    Failed asserting that 0 is null.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:122
+      118▕     $profile = Profile::factory()->create();
+      119▕
+      120▕     handler()->handle($profile, UpstreamResponse::http(200, upstreamFixture('nested_missing_likes.json')));
+      121▕
+    ➜ 122▕     expect($profile->fresh()->likes_count)->toBeNull();
+      123▕ });
+      124▕
+      125▕ it('sets the next refresh from the like count', function () {
+      126▕     $profile = Profile::factory()->create(['username' => 'madison420ivy']);
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:122
+  
+    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     FAILED  Tests\Feature\RefreshCorrectnessTest > it uses the slow interval for a profile under the threshold
+    Failed asserting that 23.999944061111112 matches expected 72.
+  
+    at tests\Feature\RefreshCorrectnessTest.php:142
+      138▕
+      139▕     handler()->handle($profile, UpstreamResponse::http(200, $body));
+      140▕
+      141▕     expect($profile->fresh()->next_refresh_at->diffInHours(now(), absolute: true))
+    ➜ 142▕         ->toEqualWithDelta(72, 1);
+      143▕ });
+      144▕
+  
+    1   tests\Feature\RefreshCorrectnessTest.php:142
+  
+  
+    Tests:    8 failed, 2 passed (11 assertions)
+    Duration: 3.59s

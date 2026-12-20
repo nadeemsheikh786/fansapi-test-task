@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Account;
 use App\Models\Profile;
 use App\Refresh\Legacy\LegacyRefreshHandler;
-use App\Refresh\RefreshHandler;
+use App\Refresh\ValidatingRefreshHandler;
 use App\Upstream\UpstreamResponse;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -16,16 +16,31 @@ use Illuminate\Support\Facades\DB;
  */
 class HandlerTable extends Command
 {
-    protected $signature = 'refresh:handler-table {--handler=legacy : legacy or fixed}';
+    protected $signature = 'refresh:handler-table {--handler=fixed : legacy or fixed}';
 
     protected $description = 'Show what a refresh handler stores for each upstream case';
 
     public function handle(): int
     {
         $which = (string) $this->option('handler');
+
+        if (! in_array($which, ['legacy', 'fixed'], true)) {
+            $this->components->error("Unknown handler [{$which}]. Use legacy or fixed.");
+
+            return self::FAILURE;
+        }
+
+        // Built from the option, not from the container, so REFRESH_HANDLER in
+        // the environment cannot change what --handler asks for.
         $handler = $which === 'legacy'
             ? new LegacyRefreshHandler
-            : app(RefreshHandler::class);
+            : app(ValidatingRefreshHandler::class);
+
+        $this->line('# What the '.$which.' handler stores');
+        $this->line('');
+        $this->line('Generated with: php artisan refresh:handler-table --handler='.$which);
+        $this->line('Every profile starts at likes 120000, revision 10.');
+        $this->line('');
 
         DB::beginTransaction();
 

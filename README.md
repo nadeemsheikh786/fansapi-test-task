@@ -112,6 +112,13 @@ php artisan workload:crash-replay
 php artisan refresh:handler-table --handler=legacy
 ```
 
+```bash
+php artisan refresh:handler-table --handler=fixed
+```
+
+`refresh:handler-table` runs the handler you name in the option, not the one
+`REFRESH_HANDLER` selects. Without the option it shows the fixed handler.
+
 ---
 
 ## 2. What went wrong
@@ -145,10 +152,18 @@ The in-worker retry is at
 
 The git history shows the reproduction before the fix. The commit
 `Reproduce data bug with legacy handler and failing tests` adds four tests that
-describe the correct behaviour and fail against the old handler.
+describe the correct behaviour and fail against the old handler. The suite grew
+after that commit. Point the whole correctness suite at the old handler today
+and 8 of its 10 tests fail:
+
+```bash
+REFRESH_HANDLER=legacy php artisan test --filter=RefreshCorrectness
+```
 
 - [`docs/evidence/01-before-tests.txt`](docs/evidence/01-before-tests.txt) is
-  that failing run.
+  that first failing run.
+- [`docs/evidence/06-repeat-runs.txt`](docs/evidence/06-repeat-runs.txt) holds
+  the 8 of 10 run above.
 - [`docs/evidence/01-before-table.md`](docs/evidence/01-before-table.md) is what
   the old handler stores for each case.
 - [`docs/evidence/02-after-table.md`](docs/evidence/02-after-table.md) is the
@@ -359,17 +374,27 @@ The numbers come from
 | Upstream calls per claimed success, noisy account | 1.00 | 1.18 |
 | Outcomes recorded, noisy account | success 60 | success 60, transient_error 9, rate_limited 2 |
 
+Those are the values of one run of each handler. I ran each handler 3 more
+times and recorded which numbers hold, in
+[`docs/evidence/06-repeat-runs.txt`](docs/evidence/06-repeat-runs.txt). The
+first 4 rows came out the same every time. The last 3 rows moved a little. The
+wall-clock row moved a lot: 25 s, 25 s and 60 s for the legacy run on the same
+machine. Read the wall-clock row as an illustration, not as a measurement.
+
 Two numbers carry the whole story.
 
 **81 claimed successes in both runs.** The old pipeline reported a perfect
 refresh rate while it wrote 0 into 72 profiles. A dashboard could not have shown
 this. Only a check of the stored values could.
 
-**59 against 1.** That is how many upstream calls of other accounts finished
-before the healthy account got its first stored refresh. In the old run the
-healthy account waited behind the entire noisy account. With the account gate it
-waited behind one call. The number is counted in calls, not seconds, so it does
-not depend on how fast the machine is.
+**About 59 against 1.** That is how many upstream calls of other accounts
+finished before the healthy account got its first stored refresh. In the old run
+the healthy account waited behind the entire noisy account. With the account gate
+it waited behind one call. Over 6 runs the legacy value fell between 56 and 60,
+and the fixed value was 1 every time. The exact legacy number moves, because the
+worker still picks up whichever job is ready first. The size of the gap does not
+move, and counting in calls instead of seconds keeps the comparison far steadier
+than the wall clock, which ranged from 21 s to 60 s over the same runs.
 
 The 1.18 calls per success in the fixed run is the price: retries and cooldowns
 mean more upstream calls for the same number of refreshes. That is the right
@@ -520,9 +545,13 @@ same, so I expect the same behaviour on MySQL and Redis. I did not watch it.
 
 **The workload runs in one process.** `workload:run` uses the real queue, the
 real job and Laravel's own `Worker` class, but it takes several jobs per loop in
-a single process instead of running several worker hosts. Wall-clock numbers
-from it vary between runs, which is why the headline fairness number is counted
-in upstream calls and not in seconds.
+a single process instead of running several worker hosts. Wall-clock numbers from
+it vary between runs by a factor of more than 2, which is why the headline
+fairness number is counted in upstream calls and not in seconds. That call count
+is steadier, but it is not fixed either: over 6 runs it fell between 56 and 60
+for the legacy pipeline. Only the data-correctness numbers repeated exactly.
+[`docs/evidence/06-repeat-runs.txt`](docs/evidence/06-repeat-runs.txt) holds all
+6 runs.
 
 **There was no live fetch.** I had no provider key, so `HttpProfileSource` is
 covered by `Http::fake` tests only and never ran against a real API. The base

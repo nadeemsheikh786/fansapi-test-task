@@ -11,4 +11,3 @@ Every profile starts at likes 120000, revision 10.
 | 429 without Retry-After | 0 | 10 | success | yes |
 | revision 10 arrives after revision 11 | 120000 | 10 | success | yes |
 | 200 with a nested body that has no likes | 0 | 12 | success | yes |
-
