@@ -1,10 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "app/profile-refresh",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Profile refresh service: queued upstream refreshes with validated writes and per-account isolation.",
+    "keywords": ["laravel", "queue", "horizon"],
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Nadeem Sheikh"
+        }
+    ],
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",

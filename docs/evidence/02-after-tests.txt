@@ -1,59 +1,59 @@
 ﻿
    PASS  Tests\Unit\BackoffTest
-  ✓ it keeps every delay inside the exponential ceiling                                                          0.84s  
-  ✓ it never returns a delay under one second                                                                    0.05s  
-  ✓ it repeats the same delays for the same seed                                                                 0.06s  
-  ✓ it stops growing at the cap                                                                                  0.05s  
+  ✓ it keeps every delay inside the exponential ceiling                                                          1.45s  
+  ✓ it never returns a delay under one second                                                                    0.07s  
+  ✓ it repeats the same delays for the same seed                                                                 0.07s  
+  ✓ it stops growing at the cap                                                                                  0.07s  
 
    PASS  Tests\Unit\ProfilePayloadParserTest
-  ✓ it reads the legacy format                                                                                   0.09s  
+  ✓ it reads the legacy format                                                                                   0.11s  
   ✓ it reads the nested format                                                                                   0.08s  
-  ✓ it accepts both formats when the two values agree                                                            0.09s  
-  ✓ it keeps the optional fields it understands and drops the rest                                               0.12s  
-  ✓ it refuses a payload with ('nested_missing_likes.json', 'malformed_missing_likes')                           0.10s  
-  ✓ it refuses a payload with ('likes_as_string.json', 'malformed_invalid_likes')                                0.09s  
-  ✓ it refuses a payload with ('negative_likes.json', 'malformed_invalid_likes')                                 0.09s  
-  ✓ it refuses a payload with ('float_likes.json', 'malformed_invalid_likes')                                    0.08s  
-  ✓ it refuses a payload with ('missing_revision.json', 'malformed_missing_revision')                            0.10s  
-  ✓ it refuses a payload with ('revision_zero.json', 'malformed_invalid_revision')                               0.10s  
-  ✓ it refuses a payload with ('both_formats_conflict.json', 'malformed_conflicting_likes')                      0.10s  
-  ✓ it refuses a payload with ('top_level_array.json', 'malformed_not_json')                                     0.11s  
-  ✓ it refuses a payload with ('not_json.txt', 'malformed_not_json')                                             0.11s  
-  ✓ it refuses an empty body                                                                                     0.09s  
-  ✓ it never turns a missing value into zero                                                                     0.08s  
+  ✓ it accepts both formats when the two values agree                                                            0.07s  
+  ✓ it keeps the optional fields it understands and drops the rest                                               0.09s  
+  ✓ it refuses a payload with ('nested_missing_likes.json', 'malformed_missing_likes')                           0.08s  
+  ✓ it refuses a payload with ('likes_as_string.json', 'malformed_invalid_likes')                                0.07s  
+  ✓ it refuses a payload with ('negative_likes.json', 'malformed_invalid_likes')                                 0.08s  
+  ✓ it refuses a payload with ('float_likes.json', 'malformed_invalid_likes')                                    0.07s  
+  ✓ it refuses a payload with ('missing_revision.json', 'malformed_missing_revision')                            0.06s  
+  ✓ it refuses a payload with ('revision_zero.json', 'malformed_invalid_revision')                               0.06s  
+  ✓ it refuses a payload with ('both_formats_conflict.json', 'malformed_conflicting_likes')                      0.06s  
+  ✓ it refuses a payload with ('top_level_array.json', 'malformed_not_json')                                     0.06s  
+  ✓ it refuses a payload with ('not_json.txt', 'malformed_not_json')                                             0.06s  
+  ✓ it refuses an empty body                                                                                     0.06s  
+  ✓ it never turns a missing value into zero                                                                     0.06s  
 
    PASS  Tests\Unit\RedactSecretsProcessorTest
-  ✓ it masks a secret at any depth                                                                               0.12s  
-  ✓ it keeps the path of a URL and drops the query string                                                        0.07s  
-  ✓ it leaves ordinary values alone                                                                              0.07s  
+  ✓ it masks a secret at any depth                                                                               0.07s  
+  ✓ it keeps the path of a URL and drops the query string                                                        0.05s  
+  ✓ it leaves ordinary values alone                                                                              0.06s  
 
    PASS  Tests\Unit\RefreshPolicyTest
-  ✓ it picks the refresh interval from the like count with dataset "just under the threshold"                    0.07s  
-  ✓ it picks the refresh interval from the like count with dataset "exactly the threshold"                       0.09s  
-  ✓ it picks the refresh interval from the like count with dataset "just over the threshold"                     0.09s  
-  ✓ it picks the refresh interval from the like count with dataset "never fetched"                               0.07s  
-  ✓ it picks the refresh interval from the like count with dataset "zero likes"                                  0.08s  
-  ✓ it backs off further after each failed cycle and stops at the slow interval                                  0.08s  
+  ✓ it picks the refresh interval from the like count with dataset "just under the threshold"                    0.06s  
+  ✓ it picks the refresh interval from the like count with dataset "exactly the threshold"                       0.06s  
+  ✓ it picks the refresh interval from the like count with dataset "just over the threshold"                     0.06s  
+  ✓ it picks the refresh interval from the like count with dataset "never fetched"                               0.06s  
+  ✓ it picks the refresh interval from the like count with dataset "zero likes"                                  0.06s  
+  ✓ it backs off further after each failed cycle and stops at the slow interval                                  0.06s  
 
    PASS  Tests\Unit\TimeoutChainTest
-  ✓ it keeps the timeout chain in the right order                                                                0.09s  
-  ✓ it gives up on retries before the stale pending rule takes the profile back                                  0.07s  
-  ✓ it matches the Horizon supervisor to the job timeout                                                         0.08s  
+  ✓ it keeps the timeout chain in the right order                                                                0.06s  
+  ✓ it gives up on retries before the stale pending rule takes the profile back                                  0.06s  
+  ✓ it matches the Horizon supervisor to the job timeout                                                         0.06s  
 
    PASS  Tests\Unit\UpstreamErrorClassifierTest
-  ✓ it classifies an upstream status with dataset "a valid answer"                                               0.07s  
-  ✓ it classifies an upstream status with dataset "rate limited"                                                 0.07s  
-  ✓ it classifies an upstream status with dataset "server error, empty body"                                     0.08s  
-  ✓ it classifies an upstream status with dataset "server error, with a body"                                    0.07s  
-  ✓ it classifies an upstream status with dataset "bad gateway"                                                  0.08s  
-  ✓ it classifies an upstream status with dataset "service unavailable"                                          0.07s  
-  ✓ it classifies an upstream status with dataset "gateway timeout"                                              0.08s  
-  ✓ it classifies an upstream status with dataset "unauthorised"                                                 0.08s  
-  ✓ it classifies an upstream status with dataset "forbidden"                                                    0.08s  
-  ✓ it classifies an upstream status with dataset "not found"                                                    0.07s  
-  ✓ it classifies an upstream status with dataset "gone"                                                         0.07s  
-  ✓ it classifies an upstream status with dataset "another client error"                                         0.07s  
-  ✓ it classifies an upstream status with dataset "an unexpected status"                                         0.07s  
+  ✓ it classifies an upstream status with dataset "a valid answer"                                               0.06s  
+  ✓ it classifies an upstream status with dataset "rate limited"                                                 0.06s  
+  ✓ it classifies an upstream status with dataset "server error, empty body"                                     0.06s  
+  ✓ it classifies an upstream status with dataset "server error, with a body"                                    0.06s  
+  ✓ it classifies an upstream status with dataset "bad gateway"                                                  0.06s  
+  ✓ it classifies an upstream status with dataset "service unavailable"                                          0.05s  
+  ✓ it classifies an upstream status with dataset "gateway timeout"                                              0.06s  
+  ✓ it classifies an upstream status with dataset "unauthorised"                                                 0.06s  
+  ✓ it classifies an upstream status with dataset "forbidden"                                                    0.05s  
+  ✓ it classifies an upstream status with dataset "not found"                                                    0.06s  
+  ✓ it classifies an upstream status with dataset "gone"                                                         0.06s  
+  ✓ it classifies an upstream status with dataset "another client error"                                         0.06s  
+  ✓ it classifies an upstream status with dataset "an unexpected status"                                         0.06s  
   ✓ it treats a connection failure as temporary                                                                  0.06s  
   ✓ it treats an oversized body as malformed, not as data                                                        0.05s  
   ✓ it reads Retry-After as a number of seconds                                                                  0.06s  
@@ -61,24 +61,24 @@
   ✓ it reports no Retry-After when the header is absent                                                          0.06s  
 
    PASS  Tests\Feature\AccountIsolationTest
-  ✓ it lets a healthy account through while another account waits out a cooldown                                 0.88s  
-  ✓ it makes no upstream call at all while an account is in cooldown                                             6.08s  
-  ✓ it caps how many workers one account may hold at the same time                                               0.07s  
+  ✓ it lets a healthy account through while another account waits out a cooldown                                 0.87s  
+  ✓ it makes no upstream call at all while an account is in cooldown                                             6.10s  
+  ✓ it caps how many workers one account may hold at the same time                                               0.08s  
   ✓ it reports when an account leaves its cooldown                                                               0.06s  
 
    PASS  Tests\Feature\DispatchDueRefreshesTest
-  ✓ it dispatches only the profiles that are due                                                                 0.09s  
+  ✓ it dispatches only the profiles that are due                                                                 0.11s  
   ✓ it does not dispatch a profile that is already pending                                                       0.07s  
   ✓ it takes back a profile whose job was lost                                                                   0.07s  
-  ✓ it caps how many jobs one account may add in a single tick                                                   0.07s  
+  ✓ it caps how many jobs one account may add in a single tick                                                   0.08s  
   ✓ it shares a tick between accounts instead of letting one fill it                                             0.09s  
-  ✓ it skips an account that is in cooldown                                                                      0.09s  
+  ✓ it skips an account that is in cooldown                                                                      0.08s  
   ✓ it dispatches nothing while writes are turned off                                                            0.07s  
 
    PASS  Tests\Feature\HttpProfileSourceTest
   ✓ it calls the configured address with the token of the account                                                0.07s  
   ✓ it returns the status and the body without throwing                                                          0.06s  
-  ✓ it reports a connection failure instead of raising it                                                        0.07s  
+  ✓ it reports a connection failure instead of raising it                                                        0.06s  
   ✓ it stops reading a body that passes the size limit                                                           0.06s  
   ✓ it leaves a body under the limit untouched                                                                   0.06s  
 
@@ -91,34 +91,34 @@
    PASS  Tests\Feature\ProfileEndpointTest
   ✓ it lists profiles without exposing account credentials                                                       0.19s  
   ✓ it finds a profile by search text                                                                            0.08s  
-  ✓ it shows one profile with its attempt fields                                                                 0.07s  
+  ✓ it shows one profile with its attempt fields                                                                 0.08s  
 
    PASS  Tests\Feature\RefreshCorrectnessTest
-  ✓ it keeps the likes from the nested response format                                                           0.06s  
-  ✓ it still reads the old response format                                                                       0.06s  
-  ✓ it keeps the stored likes when the upstream returns 500 with an empty body                                   0.06s  
-  ✓ it keeps the stored likes when the upstream returns 429 without Retry-After                                  0.06s  
-  ✓ it ignores a response that carries an older revision                                                         0.06s  
-  ✓ it treats the same revision twice as a repeat, not as stale                                                  0.06s  
-  ✓ it keeps the stored likes when the body cannot be read                                                       0.06s  
-  ✓ it never stores a missing like count as zero                                                                 0.06s  
-  ✓ it sets the next refresh from the like count                                                                 0.06s  
-  ✓ it uses the slow interval for a profile under the threshold                                                  0.06s  
+  ✓ it keeps the likes from the nested response format                                                           0.09s  
+  ✓ it still reads the old response format                                                                       0.09s  
+  ✓ it keeps the stored likes when the upstream returns 500 with an empty body                                   0.09s  
+  ✓ it keeps the stored likes when the upstream returns 429 without Retry-After                                  0.08s  
+  ✓ it ignores a response that carries an older revision                                                         0.08s  
+  ✓ it treats the same revision twice as a repeat, not as stale                                                  0.09s  
+  ✓ it keeps the stored likes when the body cannot be read                                                       0.09s  
+  ✓ it never stores a missing like count as zero                                                                 0.08s  
+  ✓ it sets the next refresh from the like count                                                                 0.09s  
+  ✓ it uses the slow interval for a profile under the threshold                                                  0.08s  
 
    PASS  Tests\Feature\RefreshJobTest
-  ✓ it stores the nested format and clears the pending mark                                                      0.09s  
-  ✓ it keeps the data and retries after a 500 with an empty body                                                 0.08s  
-  ✓ it starts an account cooldown and retries after a 429 without Retry-After                                    0.08s  
-  ✓ it obeys Retry-After when the upstream sends one                                                             0.08s  
-  ✓ it fails the job without retrying when the body is malformed                                                 0.10s  
-  ✓ it gives up after the attempt budget and leaves the profile refreshable                                      0.14s  
-  ✓ it writes the same state when the same response is processed twice                                           0.10s  
-  ✓ it queues one job per profile even when it is dispatched twice                                               0.07s  
+  ✓ it stores the nested format and clears the pending mark                                                      0.12s  
+  ✓ it keeps the data and retries after a 500 with an empty body                                                 0.12s  
+  ✓ it starts an account cooldown and retries after a 429 without Retry-After                                    0.11s  
+  ✓ it obeys Retry-After when the upstream sends one                                                             0.11s  
+  ✓ it fails the job without retrying when the body is malformed                                                 0.13s  
+  ✓ it gives up after the attempt budget and leaves the profile refreshable                                      0.20s  
+  ✓ it writes the same state when the same response is processed twice                                           0.13s  
+  ✓ it queues one job per profile even when it is dispatched twice                                               0.08s  
 
    PASS  Tests\Feature\RefreshLoggingTest
-  ✓ it writes one structured line per event and never writes the account token                                   0.10s  
-  ✓ it records the job uuid so every line of one attempt can be found                                            0.13s  
+  ✓ it writes one structured line per event and never writes the account token                                   0.14s  
+  ✓ it records the job uuid so every line of one attempt can be found                                            0.17s  
 
   Tests:    92 passed (2656 assertions)
-  Duration: 16.09s
+  Duration: 16.67s
 

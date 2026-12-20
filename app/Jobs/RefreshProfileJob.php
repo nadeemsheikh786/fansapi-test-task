@@ -8,10 +8,10 @@ use App\Logging\RefreshLogger;
 use App\Models\Profile;
 use App\Refresh\AccountCooldown;
 use App\Refresh\Outcome;
+use App\Refresh\ProfileWriter;
 use App\Refresh\RefreshAttemptRecorder;
 use App\Refresh\RefreshFailed;
 use App\Refresh\RefreshHandler;
-use App\Refresh\ProfileWriter;
 use App\Support\CrashSwitch;
 use App\Upstream\ProfileSource;
 use DateTimeInterface;
@@ -176,4 +176,3 @@ class RefreshProfileJob implements ShouldBeUnique, ShouldQueue
         ], 'error');
     }
 }
-

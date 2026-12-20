@@ -71,4 +71,3 @@ it('never turns a missing value into zero', function () {
         expect($e->errorCode)->toBe('malformed_missing_likes');
     }
 });
-

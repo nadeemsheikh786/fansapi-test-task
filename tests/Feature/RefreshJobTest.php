@@ -1,10 +1,14 @@
 <?php
 
 use App\Jobs\RefreshProfileJob;
+use App\Logging\RefreshLogger;
 use App\Models\Account;
 use App\Models\Profile;
 use App\Models\RefreshAttempt;
 use App\Refresh\AccountCooldown;
+use App\Refresh\RefreshAttemptRecorder;
+use App\Refresh\RefreshHandler;
+use App\Upstream\ProfileSource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -149,11 +153,11 @@ it('writes the same state when the same response is processed twice', function (
     // A worker that was killed after the write leaves the job unacknowledged,
     // so the same payload runs again.
     (new RefreshProfileJob($this->profile->id))->handle(
-        app(App\Upstream\ProfileSource::class),
-        app(App\Refresh\RefreshHandler::class),
-        app(App\Refresh\RefreshAttemptRecorder::class),
+        app(ProfileSource::class),
+        app(RefreshHandler::class),
+        app(RefreshAttemptRecorder::class),
         app(AccountCooldown::class),
-        app(App\Logging\RefreshLogger::class),
+        app(RefreshLogger::class),
     );
 
     $this->profile->refresh();
@@ -172,4 +176,3 @@ it('queues one job per profile even when it is dispatched twice', function () {
 
     Queue::assertPushed(RefreshProfileJob::class, 1);
 });
-

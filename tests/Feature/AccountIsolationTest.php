@@ -4,6 +4,7 @@ use App\Jobs\RefreshProfileJob;
 use App\Models\Account;
 use App\Models\Profile;
 use App\Models\RefreshAttempt;
+use App\Refresh\AccountConcurrency;
 use App\Refresh\AccountCooldown;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -64,7 +65,7 @@ it('caps how many workers one account may hold at the same time', function () {
     $first = Profile::factory()->create(['account_id' => $account->id]);
     $second = Profile::factory()->create(['account_id' => $account->id]);
 
-    $concurrency = app(App\Refresh\AccountConcurrency::class);
+    $concurrency = app(AccountConcurrency::class);
     $inner = null;
 
     $outer = $concurrency->run($account->id, 1, function () use ($concurrency, $account, &$inner) {

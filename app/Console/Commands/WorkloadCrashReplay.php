@@ -9,6 +9,7 @@ use App\Models\RefreshAttempt;
 use App\Support\CrashSwitch;
 use App\Upstream\FakeUpstream;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -133,7 +134,7 @@ class WorkloadCrashReplay extends Command
         return self::SUCCESS;
     }
 
-    private function runWorker(): \Illuminate\Contracts\Process\ProcessResult
+    private function runWorker(): ProcessResult
     {
         return Process::path(base_path())
             ->env([

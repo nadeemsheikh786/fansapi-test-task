@@ -1,6 +1,6 @@
 {
     "run": "fixed",
-    "generated_at": "2026-12-20T15:46:31+00:00",
+    "generated_at": "2026-12-20T15:48:20+00:00",
     "accounts": [
         {
             "account": "Noisy",
@@ -14,7 +14,7 @@
                 "success": 60,
                 "transient_error": 9
             },
-            "oldest_pending_age_s_max": 30,
+            "oldest_pending_age_s_max": 26,
             "oldest_pending_age_s_final": 0,
             "upstream_calls_before_first_success": 23,
             "peak_memory_kb": 40960
@@ -29,7 +29,7 @@
             "outcomes": {
                 "success": 21
             },
-            "oldest_pending_age_s_max": 4,
+            "oldest_pending_age_s_max": 6,
             "oldest_pending_age_s_final": 0,
             "upstream_calls_before_first_success": 1,
             "peak_memory_kb": 40960

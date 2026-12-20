@@ -1,11 +1,11 @@
 # Workload report: fixed handler
 
-Generated at 2026-12-20T15:46:31+00:00.
+Generated at 2026-12-20T15:48:20+00:00.
 
 | Account | Profiles | Upstream calls | Claimed successes | Profiles left with usable likes | Calls per claimed success | Oldest waiting job, max | Oldest waiting job, final |
 |---|---|---|---|---|---|---|---|
-| Noisy | 60 | 71 | 60 | 60 | 1.18 | 30 s | 0 s |
-| Healthy | 21 | 21 | 21 | 21 | 1 | 4 s | 0 s |
+| Noisy | 60 | 71 | 60 | 60 | 1.18 | 26 s | 0 s |
+| Healthy | 21 | 21 | 21 | 21 | 1 | 6 s | 0 s |
 
 ## How long each account waited for its first stored refresh
 

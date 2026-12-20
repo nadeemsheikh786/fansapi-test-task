@@ -1,5 +1,7 @@
 <?php
 
+use App\Logging\RedactSecrets;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -70,8 +72,8 @@ return [
             'path' => storage_path('logs/refresh.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 14,
-            'formatter' => Monolog\Formatter\JsonFormatter::class,
-            'tap' => [App\Logging\RedactSecrets::class],
+            'formatter' => JsonFormatter::class,
+            'tap' => [RedactSecrets::class],
             'replace_placeholders' => true,
         ],
 
