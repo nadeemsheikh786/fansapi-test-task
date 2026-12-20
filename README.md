@@ -576,7 +576,11 @@ window is small and the recovery is automatic, but it is a gap, not a design.
 
 ## 10. Time spent
 
-About 1 hour 20 minutes. The PHP toolchain was unpacked at 20:19 and the last
-commit landed at 21:37 on the same day. `git log --format="%ad"` shows the
-commit times. [`AI.md`](AI.md) records how the work was done and what I checked
-by hand.
+About 3 hours. The PHP toolchain was unpacked at 20:19 and the work finished the
+same evening, after 23:25. `git log --format="%ad"` shows the commit times.
+
+The first working version was done at 21:37, in about 1 hour 20 minutes. The
+rest went on a verification pass: re-running every evidence command from a clean
+state, repeating the workload 6 times to find out which numbers actually hold,
+and fixing what that found. [`AI.md`](AI.md) records what I checked by hand and
+the mistakes that pass caught.
