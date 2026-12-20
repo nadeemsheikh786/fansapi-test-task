@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
+
+pest()->extend(TestCase::class)->in('Unit');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
@@ -20,4 +23,24 @@ function upstreamFixture(string $name): string
     }
 
     return file_get_contents($path);
+}
+
+/**
+ * Run the real queue worker in this process. Releases, delays and failures
+ * then behave as they do on a worker host, without starting one.
+ */
+function workRefreshQueue(int $times = 1): void
+{
+    for ($i = 0; $i < $times; $i++) {
+        Artisan::call('queue:work', [
+            '--once' => true,
+            '--queue' => config('refresh.job.queue'),
+            '--tries' => 0,
+        ]);
+    }
+}
+
+function useDatabaseQueue(): void
+{
+    config(['queue.default' => 'database']);
 }

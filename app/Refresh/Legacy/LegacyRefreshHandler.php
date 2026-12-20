@@ -20,7 +20,7 @@ use App\Upstream\UpstreamResponse;
  */
 class LegacyRefreshHandler implements RefreshHandler
 {
-    public function handle(Profile $profile, UpstreamResponse $response): AttemptResult
+    public function handle(Profile $profile, UpstreamResponse $response, int $attemptNo = 1): AttemptResult
     {
         $json = json_decode($response->body, true);
 
