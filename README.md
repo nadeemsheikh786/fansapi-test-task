@@ -26,6 +26,16 @@ php artisan test
 `docker compose` starts MySQL 8 and Redis 7. The init script also creates a
 `testing` database.
 
+On Windows, PHP has no `pcntl` or `posix` extension. Horizon asks for both, so
+install with:
+
+```bash
+composer install --ignore-platform-req=ext-pcntl --ignore-platform-req=ext-posix
+```
+
+The test suite and every evidence command still run. Horizon itself needs Linux
+or macOS.
+
 The test suite needs no service. It runs on an in-memory SQLite database, the
 array cache and the sync queue, so `php artisan test` passes on a fresh clone
 even before Docker is up. To run the same suite against the Docker database:
