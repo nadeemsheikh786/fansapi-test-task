@@ -73,8 +73,14 @@ class FakeUpstream
             ? ($roll < 0.5 ? 'ok_legacy' : 'ok_nested')
             : $scenario['format'];
 
-        $revision = $this->state->increment("fake_upstream:profile:{$username}:revision");
         $revisionBase = (int) $this->state->get("fake_upstream:profile:{$username}:revision_base", 0);
+
+        // static_revision serves the same answer every time, which is what a
+        // replay of one job sees.
+        $revision = $scenario['static_revision']
+            ? $revisionBase + 1
+            : $this->state->increment("fake_upstream:profile:{$username}:revision");
+
         $likesBase = (int) $this->state->get("fake_upstream:profile:{$username}:likes_base", 100_000);
         $likes = $likesBase + 1000 * max(0, $revision - $revisionBase);
 
@@ -128,6 +134,7 @@ class FakeUpstream
             'rate_limited_until' => 0,
             'error_rate' => 0.0,
             'slow_ms' => 0,
+            'static_revision' => false,
         ];
     }
 }

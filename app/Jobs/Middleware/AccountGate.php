@@ -32,6 +32,13 @@ class AccountGate
             return;
         }
 
+        // Off only for the workload run that reproduces the queue problem.
+        if (! config('refresh.isolation_enabled')) {
+            $next($job);
+
+            return;
+        }
+
         $waiting = $this->cooldown->secondsLeft($accountId);
 
         if ($waiting > 0) {

@@ -44,6 +44,17 @@ return [
             'after_commit' => false,
         ],
 
+        // Used only by workload:crash-replay. A short retry_after makes the
+        // reclaim of an unacknowledged job observable in seconds.
+        'crash-test' => [
+            'driver' => env('CRASH_TEST_QUEUE_DRIVER', 'database'),
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => env('DB_QUEUE', 'default'),
+            'retry_after' => 5,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

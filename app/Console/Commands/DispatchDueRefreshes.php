@@ -34,7 +34,10 @@ class DispatchDueRefreshes extends Command
 
         $now = now();
         $staleBefore = $now->copy()->subMinutes(config('refresh.pending_stale_after_minutes'));
-        $perAccount = (int) config('refresh.dispatch.per_account_per_tick');
+        $isolation = (bool) config('refresh.isolation_enabled');
+        $perAccount = $isolation
+            ? (int) config('refresh.dispatch.per_account_per_tick')
+            : PHP_INT_MAX;
         $limit = $this->option('limit') === null ? PHP_INT_MAX : (int) $this->option('limit');
 
         $perAccountCounts = [];
@@ -48,7 +51,7 @@ class DispatchDueRefreshes extends Command
                 ->whereNull('refresh_pending_since')
                 ->orWhere('refresh_pending_since', '<', $staleBefore))
             ->chunkById((int) config('refresh.dispatch.chunk'), function ($profiles) use (
-                $cooldown, $log, $now, $staleBefore, $perAccount, $limit,
+                $cooldown, $log, $now, $staleBefore, $perAccount, $limit, $isolation,
                 &$perAccountCounts, &$skippedAccounts, &$dispatched
             ) {
                 foreach ($profiles as $profile) {
@@ -58,7 +61,7 @@ class DispatchDueRefreshes extends Command
 
                     $accountId = (int) $profile->account_id;
 
-                    if ($cooldown->active($accountId)) {
+                    if ($isolation && $cooldown->active($accountId)) {
                         $skippedAccounts[$accountId] = ($skippedAccounts[$accountId] ?? 0) + 1;
 
                         continue;

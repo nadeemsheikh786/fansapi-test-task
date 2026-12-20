@@ -1,0 +1,43 @@
+# Crash replay
+
+Queue connection: crash-test, retry_after 5 s.
+WithoutOverlapping lock shortened to 20 s for this run (120 s in the application).
+Profile madison420ivy starts at likes 120000, revision 10.
+
+## 1. A worker takes the job and is killed right after the write
+
+Worker exit code: 1 (1 means it was killed before it acknowledged the job).
+Profile after the crash: likes 121000, revision 11.
+Job row still present: yes, attempts 1, reserved: yes.
+Attempt rows: 1.
+
+## 2. After retry_after (6 s) another worker takes the same job
+
+Attempts on the job row: 2. Attempt rows: 1.
+The overlap lock of the dead worker has not expired yet, so this
+worker put the job back instead of calling the upstream again.
+
+## 3. Once the overlap lock expires the job runs again
+
+It took 3 further tries before the lock and the release delay had passed.
+Profile after the replay: likes 121000, revision 11, outcome success.
+Job rows left: 0. Failed jobs: 0.
+
+## Attempt rows for this job
+
+| attempt_no | outcome | revision | likes | worker_pid |
+|---|---|---|---|---|
+| 1 | success | 11 | 121000 | 3940 |
+| 2 | success | 11 | 121000 | 8296 |
+
+Two attempt rows, one profile state, no failed job. The second run
+carried the same revision, so the conditional update wrote the same
+values again instead of changing anything.
+
+## What this run does not show
+
+- The worker calls exit(1). It is not killed with SIGKILL, and not by the kernel for memory use.
+- The process stops after the commit, never in the middle of it.
+- There is no Redis failover and no lost acknowledgement. This run uses the database queue driver.
+- There is no network break between the worker and the database.
+- Everything runs on one host, against the local fake upstream.

@@ -1,0 +1,55 @@
+{
+    "run": "legacy",
+    "generated_at": "2026-12-20T15:45:46+00:00",
+    "accounts": [
+        {
+            "account": "Noisy",
+            "profiles": 60,
+            "upstream_calls": 60,
+            "claimed_successes": 60,
+            "profiles_with_plausible_data": 0,
+            "calls_per_claimed_success": 1,
+            "outcomes": {
+                "success": 60
+            },
+            "oldest_pending_age_s_max": 20,
+            "oldest_pending_age_s_final": 0,
+            "upstream_calls_before_first_success": 0,
+            "peak_memory_kb": 40960
+        },
+        {
+            "account": "Healthy",
+            "profiles": 21,
+            "upstream_calls": 21,
+            "claimed_successes": 21,
+            "profiles_with_plausible_data": 9,
+            "calls_per_claimed_success": 1,
+            "outcomes": {
+                "success": 21
+            },
+            "oldest_pending_age_s_max": 21,
+            "oldest_pending_age_s_final": 0,
+            "upstream_calls_before_first_success": 59,
+            "peak_memory_kb": 40960
+        }
+    ],
+    "data_check": {
+        "profiles": 81,
+        "likes_count_zero": 72,
+        "likes_count_null": 0,
+        "never_succeeded": 0,
+        "still_pending": 0,
+        "failed_jobs": 0
+    },
+    "example_profile": {
+        "username": "madison420ivy",
+        "likes_count": 0,
+        "upstream_revision": 11,
+        "last_attempt_outcome": "success",
+        "last_failure_code": null,
+        "started_from": {
+            "likes_count": 120000,
+            "upstream_revision": 10
+        }
+    }
+}

@@ -15,7 +15,7 @@ return [
         'timeout' => 30,
         'max_upstream_attempts' => 5,
         'retry_until_minutes' => 30,
-        'overlap_expire_seconds' => 120,
+        'overlap_expire_seconds' => (int) env('REFRESH_OVERLAP_EXPIRE', 120),
     ],
 
     'backoff' => [
@@ -48,6 +48,10 @@ return [
     // Short lived state (account cooldown, concurrency slots, fake upstream
     // scenarios). Redis in production, array in tests.
     'state_store' => env('REFRESH_STATE_STORE', 'redis'),
+
+    // Account cooldown, per-account concurrency and fair dispatch. The
+    // workload turns this off to reproduce the queue side of the incident.
+    'isolation_enabled' => (bool) env('REFRESH_ISOLATION_ENABLED', true),
 
     'handler' => env('REFRESH_HANDLER', 'fixed'),
 

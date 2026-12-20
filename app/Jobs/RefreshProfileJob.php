@@ -12,6 +12,7 @@ use App\Refresh\RefreshAttemptRecorder;
 use App\Refresh\RefreshFailed;
 use App\Refresh\RefreshHandler;
 use App\Refresh\ProfileWriter;
+use App\Support\CrashSwitch;
 use App\Upstream\ProfileSource;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -103,6 +104,9 @@ class RefreshProfileJob implements ShouldBeUnique, ShouldQueue
         $result = $handler->handle($profile, $response, $attemptNo);
 
         $recorder->record($profile, $jobUuid, $attemptNo, $result, $response, $startedAt);
+
+        // Does nothing unless workload:crash-replay armed this profile.
+        app(CrashSwitch::class)->crashIfArmed($profile->id);
 
         $log->event($result->outcome->logEvent(), [
             'attempt_no' => $attemptNo,
